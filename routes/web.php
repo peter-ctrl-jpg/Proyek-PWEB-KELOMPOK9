@@ -1,60 +1,15 @@
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminSupportController;
 
-<?php
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Admin\EventController;
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders/{order}/approve', [AdminOrderController::class, 'approve'])->name('orders.approve');
+    Route::post('/orders/{order}/reject', [AdminOrderController::class, 'reject'])->name('orders.reject');
+    Route::get('/orders/export', [AdminOrderController::class, 'export'])->name('orders.export');
 
-// Halaman utama
-Route::get('/', function () {
-    return view('home');
-})->name('home');
-
-// Authentication
-Route::middleware('guest')->group(function () {
-
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-
-    Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1');
-
-    Route::get('/register', [AuthController::class, 'showRegister'])
-        ->name('register');
-
-    Route::post('/register', [AuthController::class, 'register'])
-        ->middleware('throttle:5,1');
+    Route::get('/support', [AdminSupportController::class, 'index'])->name('support.index');
+    Route::post('/support/{ticket}/reply', [AdminSupportController::class, 'reply'])->name('support.reply');
 });
-
-// Logout
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
-
-// Halaman pengunjung
-Route::middleware(['auth', 'role:user'])->group(function () {
-
-    Route::get('/my-account', function () {
-        return 'Halaman akun pengunjung';
-    })->name('user.dashboard');
-
-});
-
-// Halaman admin
-Route::prefix('admin')
-    ->name('admin.')
-    ->middleware(['auth', 'role:admin'])
-    ->group(function () {
-
-        Route::get('/dashboard', function () {
-            return 'Dashboard Admin';
-        })->name('dashboard');
-
-    });
-
-Route::middleware(['auth', 'admin'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::resource('events', EventController::class);
-    });
