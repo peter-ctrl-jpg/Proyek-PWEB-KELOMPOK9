@@ -21,6 +21,22 @@ class OrderVerificationController extends Controller
         return Storage::disk('local')->response($order->payment_proof_path, null, ['Content-Disposition' => 'inline']);
     }
 
+    private function newTicketCode(): string
+    {
+        $chars = '0123456789abcdefghijklmnopqrstuvwxyz';
+        for ($i = 0; $i < 50; $i++) {
+            $code = '';
+            for ($j = 0; $j < 4; $j++) {
+                $code .= $chars[random_int(0, 35)];
+            }
+            if (! Ticket::query()->where('ticket_code', $code)->exists()) {
+                return $code;
+            }
+        }
+
+        abort(503, 'Gagal membuat kode tiket unik.');
+    }
+
     public function approve(Order $order): RedirectResponse
     {
         DB::transaction(function () use ($order): void {
@@ -34,7 +50,7 @@ class OrderVerificationController extends Controller
                 foreach ($tierIds as $tierId) {
                     $ticket = Ticket::create([
                         'order_id' => $lockedOrder->id, 'user_id' => $lockedOrder->user_id,
-                        'ticket_tier_id' => $tierId, 'ticket_code' => (string) Str::uuid(), 'qr_payload' => 'pending',
+                        'ticket_tier_id' => $tierId, 'ticket_code' => $this->newTicketCode(), 'qr_payload' => 'pending',
                     ]);
                     $ticket->update(['qr_payload' => URL::temporarySignedRoute('tickets.validate', now()->addMonths(6), ['ticket' => $ticket->id])]);
                 }

@@ -18,7 +18,8 @@ class TicketCheckInController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate(['ticket_code' => ['required', 'uuid']]);
+        $request->merge(['ticket_code' => strtolower(trim((string) $request->input('ticket_code')))]);
+        $data = $request->validate(['ticket_code' => ['required', 'string', 'max:36']]);
         $result = DB::transaction(function () use ($data): array {
             $ticket = Ticket::query()->with('ticketTier.festivalDay')->lockForUpdate()->where('ticket_code', $data['ticket_code'])->first();
             if (! $ticket) {
