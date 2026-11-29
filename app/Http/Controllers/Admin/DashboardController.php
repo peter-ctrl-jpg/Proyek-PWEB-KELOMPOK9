@@ -48,7 +48,14 @@ class DashboardController extends Controller
 
     public function export(): BinaryFileResponse
     {
-        return Excel::download(new OrdersExport, 'festival-sales.xlsx');
+        // Hosting tanpa ekstensi ZIP tidak bisa membuat .xlsx, jadi pakai .xls sebagai cadangan.
+        $canUseXlsx = class_exists(\ZipArchive::class);
+
+        return Excel::download(
+            new OrdersExport,
+            $canUseXlsx ? 'festival-sales.xlsx' : 'festival-sales.xls',
+            $canUseXlsx ? \Maatwebsite\Excel\Excel::XLSX : \Maatwebsite\Excel\Excel::XLS,
+        );
     }
 
     public function updateTier(Request $request, TicketTier $ticketTier): RedirectResponse
