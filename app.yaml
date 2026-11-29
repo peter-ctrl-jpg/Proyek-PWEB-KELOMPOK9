@@ -1,0 +1,14 @@
+kind: wasmer.io/App.v0
+name: afterglow-ticketing
+owner: peter-ctrl-jpg
+package: .
+capabilities:
+  database:
+    engine: mysql
+locality:
+  regions:
+    - fr-roub1
+volumes:
+  - name: proofs
+    mount: /data
+app_id: da_nzrI7tJUaPGz
