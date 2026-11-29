@@ -2,29 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[Fillable(['order_id', 'user_id', 'ticket_tier_id', 'ticket_code', 'qr_payload', 'is_checked_in', 'checked_in_at'])]
 class Ticket extends Model
 {
+    protected function casts(): array
+    {
+        return ['is_checked_in' => 'boolean', 'checked_in_at' => 'datetime'];
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
-    public function ticketCategory(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(TicketCategory::class);
+        return $this->belongsTo(User::class);
     }
 
-    public function seat(): BelongsTo
+    public function ticketTier(): BelongsTo
     {
-        return $this->belongsTo(Seat::class);
-    }
-
-    public function checkin(): HasOne
-    {
-        return $this->hasOne(TicketCheckin::class);
+        return $this->belongsTo(TicketTier::class);
     }
 }
